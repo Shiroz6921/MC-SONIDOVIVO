@@ -1,6 +1,7 @@
 package cl.tienda.usuarios.controller;
 
 import cl.tienda.usuarios.dto.LoginRequest;
+import cl.tienda.usuarios.dto.LoginRespuesta;
 import cl.tienda.usuarios.dto.RegistroRequest;
 import cl.tienda.usuarios.dto.UsuarioRespuesta;
 import cl.tienda.usuarios.service.UsuarioService;
@@ -16,7 +17,6 @@ import java.util.List;
 @Tag(name = "Usuarios", description = "Registro, login y administración de usuarios")
 @RestController
 @RequestMapping("/api/usuarios")
-@CrossOrigin(origins = "http://localhost:5173")
 public class UsuarioController {
 
     private final UsuarioService service;
@@ -31,9 +31,9 @@ public class UsuarioController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.registrar(datos));
     }
 
-    @Operation(summary = "Iniciar sesión")
+    @Operation(summary = "Iniciar sesión", description = "Devuelve el token JWT y los datos del usuario")
     @PostMapping("/login")
-    public UsuarioRespuesta login(@Valid @RequestBody LoginRequest datos) {
+    public LoginRespuesta login(@Valid @RequestBody LoginRequest datos) {
         return service.login(datos);
     }
 

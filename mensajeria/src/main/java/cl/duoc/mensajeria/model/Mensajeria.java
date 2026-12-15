@@ -45,6 +45,13 @@ public class Mensajeria {
     @Column(nullable = false, length = 20)
     private String estado = "PENDIENTE";
 
+    @Size(max = 1000)
+    @Column(columnDefinition = "TEXT")
+    private String respuesta;
+
+    @Column(name = "fecha_respuesta")
+    private LocalDateTime fechaRespuesta;
+
     @Column(name = "fecha_envio", nullable = false, updatable = false)
     private LocalDateTime fechaEnvio;
 

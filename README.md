@@ -9,7 +9,7 @@ servidor Eureka, API Gateway y un microservicio por dominio de negocio.
 ```
 Eureka Server (8761)  <--  todos los microservicios se registran aquí
 API Gateway (8080)    <--  puerta de entrada única para React
-├── usuarios        (8081)  registro, login (BCrypt), roles
+├── usuarios        (8081)  registro, login (BCrypt + JWT), roles
 ├── mensajeria      (8082)  formulario de contacto
 ├── productos       (8083)  catálogo, categorías, ofertas, stock
 ├── pedidos         (8084)  compras (consulta precios/stock a productos vía Eureka)
@@ -68,5 +68,6 @@ React se conecta al Gateway en `http://localhost:8080`. CORS habilitado para `ht
 ## Notas
 
 - Contraseñas cifradas con **BCrypt** (bean `PasswordEncoder` en `CifradoConfig` del microservicio de usuarios).
+- El login devuelve un **token JWT** firmado por el microservicio de usuarios. El **API Gateway** valida ese token en cada petición privada y revisa el rol (ADMINISTRADOR, VENDEDOR o CLIENTE). La misma clave secreta (`jwt.secreto`) debe estar configurada en `usuarios` y en `api-gateway`.
 - Cada microservicio se registra en Eureka con su `spring.application.name`.
 - La actividad de persistencia está documentada en `ANALISIS-PERSISTENCIA.md`.

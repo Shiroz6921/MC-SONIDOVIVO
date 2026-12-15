@@ -23,11 +23,32 @@ public class MensajeriaService {
     public Mensajeria guardar(Mensajeria contacto) {
         contacto.setId(null);
         contacto.setEstado("PENDIENTE");
+        contacto.setRespuesta(null);
+        contacto.setFechaRespuesta(null);
         return repository.save(contacto);
     }
 
     public List<Mensajeria> listar() {
         return repository.findAll();
+    }
+
+    public List<Mensajeria> listarPorEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No hay un correo asociado a la sesión");
+        }
+        return repository.findByEmailIgnoreCaseOrderByFechaEnvioDesc(email.trim());
+    }
+
+    public Mensajeria responder(Long id, String respuesta) {
+        if (respuesta == null || respuesta.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La respuesta es obligatoria");
+        }
+        Mensajeria contacto = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Mensaje no encontrado"));
+        contacto.setRespuesta(respuesta.trim());
+        contacto.setFechaRespuesta(java.time.LocalDateTime.now());
+        contacto.setEstado("ATENDIDO");
+        return repository.save(contacto);
     }
 
     public Mensajeria cambiarEstado(Long id, String estado) {

@@ -1,10 +1,12 @@
 package cl.tienda.usuarios.service;
 
 import cl.tienda.usuarios.dto.LoginRequest;
+import cl.tienda.usuarios.dto.LoginRespuesta;
 import cl.tienda.usuarios.dto.RegistroRequest;
 import cl.tienda.usuarios.dto.UsuarioRespuesta;
 import cl.tienda.usuarios.model.Usuario;
 import cl.tienda.usuarios.repository.UsuarioRepository;
+import cl.tienda.usuarios.seguridad.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,10 +19,12 @@ public class UsuarioService {
 
     private final UsuarioRepository repository;
     private final PasswordEncoder encoder;
+    private final JwtService jwtService;
 
-    public UsuarioService(UsuarioRepository repository, PasswordEncoder encoder) {
+    public UsuarioService(UsuarioRepository repository, PasswordEncoder encoder, JwtService jwtService) {
         this.repository = repository;
         this.encoder = encoder;
+        this.jwtService = jwtService;
     }
 
     public UsuarioRespuesta registrar(RegistroRequest datos) {
@@ -40,14 +44,14 @@ public class UsuarioService {
         return UsuarioRespuesta.desde(repository.save(usuario));
     }
 
-    public UsuarioRespuesta login(LoginRequest datos) {
+    public LoginRespuesta login(LoginRequest datos) {
         Usuario usuario = repository.findByEmailIgnoreCase(datos.email().trim())
                 .filter(u -> encoder.matches(datos.password(), u.getPassword()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos"));
         if (!Boolean.TRUE.equals(usuario.getActivo())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El usuario está desactivado");
         }
-        return UsuarioRespuesta.desde(usuario);
+        return new LoginRespuesta(jwtService.generarToken(usuario), UsuarioRespuesta.desde(usuario));
     }
 
     public List<UsuarioRespuesta> listar() {
